@@ -24,15 +24,15 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
           cache-dependency-path: |
-            ybar-web/backend/package-lock.json
-            ybar-web/frontend/package-lock.json
+            backend/package-lock.json
+            frontend/package-lock.json
       - run: make ci
       - name: Save Android preview
         if: success() && matrix.node == '24'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-worker-dashboard
-          path: ybar-web/frontend/test-results/**/worker-dashboard.png
+          path: frontend/test-results/**/worker-dashboard.png
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -40,8 +40,8 @@ jobs:
         with:
           name: browser-results-node-${{ matrix.node }}
           path: |
-            ybar-web/frontend/playwright-report/
-            ybar-web/frontend/test-results/
+            frontend/playwright-report/
+            frontend/test-results/
           retention-days: 7
 
   image:
@@ -55,7 +55,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: docker build -t ybar:test ybar-web
+      - run: docker build -t ybar:test .
       - run: ./scripts/smoke-image.sh
       - name: Publish tested image on a release tag
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
