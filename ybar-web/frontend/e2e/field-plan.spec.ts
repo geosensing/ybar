@@ -33,15 +33,16 @@ test('a 1,000-stop plan survives import, assignment, and review @fieldwork', asy
     for (const site of sites) {
       expect(observed.get(site.title)).toMatchObject({ ...site, start_time: day + ' 09:00', end_time: day + ' 09:15' });
     }
-    for (const task of tasks.slice(0, 10)) {
+    const firstVisits = sites.slice(0, 11).map(site => observed.get(site.title)!);
+    for (const task of firstVisits.slice(0, 10)) {
       await expect(await page.request.post(`/api/tasks/${task.id}/assign`)).toBeOK();
     }
-    expect((await page.request.post(`/api/tasks/${tasks[10].id}/assign`)).status()).toBe(409);
-    const unclaimed = await request.get(`/api/tasks/${tasks[10].id}`, { headers: admin.headers });
+    expect((await page.request.post(`/api/tasks/${firstVisits[10].id}/assign`)).status()).toBe(409);
+    const unclaimed = await request.get(`/api/tasks/${firstVisits[10].id}`, { headers: admin.headers });
     expect((await unclaimed.json()).task).toMatchObject({ status: 'available', worker_id: null });
-    const chosen = tasks[0];
+    const chosen = firstVisits[1];
     await page.goto(`/worker/tasks/${chosen.id}`);
-    await expect(page.getByText(`${chosen.latitude!.toFixed(4)}, ${chosen.longitude!.toFixed(4)}`, { exact: false })).toBeVisible();
+    await expect(page.getByText('28.60001, 77.21', { exact: true })).toBeVisible();
     await expect(page.getByText(day + ' 09:00', { exact: false })).toBeVisible();
     await page.locator('textarea').fill('Meter read 68 dBA at the assigned stop.');
     await page.locator('input[type=file]').setInputFiles(photo);

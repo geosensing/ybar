@@ -19,7 +19,7 @@ The test uses synthetic coordinates and a meter reading supplied by the fixture.
 | Preserve fieldwork until reconnection (pp. 1, 3–4) | Open an assignment online, enter a note offline, close the page, reconnect, and reopen the same task. The note must still be there to submit. | **Failed.** The reopened note was empty. The separate Android installation test passed offline navigation to the reconnect page. |
 | Deploy a working service (p. 1) | Start from an empty database, provision an admin and worker, sign in, and install the site from Chrome. | **Partly verified.** Both accounts signed in to a fresh production container. Chromium accepted the install manifest under Pixel 7 emulation. A physical handset and the team's public HTTPS endpoint still need a field check. |
 
-One example from the fixture is **Stop 1** at latitude **28.60000**, longitude **77.21000**. Its CSV row supplies the test date, **09:00**, and **09:15** separately. The stored start and end each include that date. Those are the scheduled times. The server also records when it receives the submission. Neither value establishes when the meter reading was taken.
+The worker submitted **Stop 2** at latitude **28.60001**, longitude **77.21000**. Its CSV row supplies the test date, **09:00**, and **09:15** separately. The stored start and end each include that date. Those are the scheduled times. The server also records when it receives the submission. Neither value establishes when the meter reading was taken.
 
 ## Requirements Beyond Those Tests
 
