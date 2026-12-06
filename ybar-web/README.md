@@ -1,4 +1,4 @@
-# Run ybar
+# Deploy ybar
 
 ybar serves the React app and its API from one address. A single Node process stores accounts, jobs, reviews, and payment records in SQLite. Uploaded field media lives on the same persistent volume. Administrators record payments manually.
 
@@ -13,7 +13,7 @@ docker volume create ybar-data
 docker run -d --name ybar --restart unless-stopped \
   -p 127.0.0.1:3001:3001 -e JWT_SECRET \
   -v ybar-data:/var/lib/ybar ybar:local
-curl --fail http://127.0.0.1:3001/api/health
+curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3001/api/health
 ```
 
 The database initializes on startup. Use one app instance per volume. Back up SQLite and the upload directory together while the app is stopped. Before reusing an existing deployment, back it up, retire any seeded demo accounts, review administrator assignments, and rotate the signing key. This release migrates the web app's SQLite database. The root `ybar.sql` contains only the original MySQL table definitions. Production initializes from the SQLite schema in the backend.
@@ -46,9 +46,7 @@ Keep port 3001 bound to loopback. Login throttling uses the connecting IP. Behin
 
 Fieldwork requires connectivity. Offline launch shows a reconnect page. Workers should wait for the submission confirmation before closing the app. Field records and photos are excluded from the offline cache.
 
-## Collect and review fieldwork
-
-Administrators open **Jobs → Create Job**, enter the dates and pay per task, and add tasks individually or by CSV. Workers use **Browse Jobs** to accept a task, then **My Tasks** to open it, add notes and photos, and submit. Under **Review Tasks**, the administrator opens the submission, checks the attachments, and approves or rejects it. Approval records a pending payment and credits points. Use **Payments** to record an actual payment.
+The [field guide](FIELDWORK.md) covers posting visits, uploading evidence, reviewing submissions, and recording payments.
 
 ## API Documentation
 

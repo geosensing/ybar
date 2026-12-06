@@ -9,3 +9,5 @@ The browser suite covers job creation, task assignment, photo submission, review
 CI runs the suite on Node 22 and 24, then builds the production container, starts it with an empty data directory, and fetches the health endpoint, manifest, and a frontend route. Version tags publish that tested image to GitHub Container Registry. Dependabot checks npm packages, base images, and workflow actions weekly.
 
 Jest's dependency tree requires overrides for `glob` and `minimatch` while its transitive version ranges select releases with security advisories. Recheck the overrides when updating Jest, including its coverage mode.
+
+The [product acceptance report](ACCEPTANCE.md) compares the Delhi survey in the original specification with observed behavior. Run `npm run test:prd` in the frontend to include the three outstanding requirements in the result.

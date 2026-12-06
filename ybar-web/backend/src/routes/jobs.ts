@@ -8,6 +8,13 @@ import { z } from 'zod';
 
 const router = Router();
 
+function visitTime(date?: string, time?: string) {
+  if (!time?.trim()) return null;
+  const clock = time.trim();
+  if (date?.trim() && /^\d{1,2}:\d{2}/.test(clock)) return date.trim() + ' ' + clock;
+  return clock;
+}
+
 const jobFields = z.object({
   title: z.string().trim().min(1), description: z.string().trim().min(1),
   pay_per_task: z.number().positive(), n_tasks: z.int().positive(),
@@ -222,8 +229,8 @@ router.post('/:id/upload-tasks', authenticateToken, requireRole('admin'), upload
               latitude: Number(String(row.latitude || row.lat || row.Latitude || '').trim() || NaN),
               longitude: Number(String(row.longitude || row.long || row.lng || row.Longitude || '').trim() || NaN),
               location_name: row.location_name || row.location || row.Location || null,
-              start_time: row.start_time || row.date || null,
-              end_time: row.end_time || null,
+              start_time: visitTime(row.date, row.start_time) ?? (row.date?.trim() || null),
+              end_time: visitTime(row.date, row.end_time),
               status: 'available'
             };
 

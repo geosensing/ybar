@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import Layout from '@/components/Layout';
+import TaskVisit from '@/components/TaskVisit';
 import { tasksAPI } from '@/lib/api';
 import type { Task } from '@/types';
-import { ArrowLeft, Upload, MapPin } from 'lucide-react';
+import { ArrowLeft, Upload } from 'lucide-react';
 
 export default function WorkerTaskDetail() {
   const { id } = useParams<{ id: string }>();
@@ -120,20 +121,7 @@ export default function WorkerTaskDetail() {
               </div>
             )}
 
-            {task.location_name && (
-              <div>
-                <h3 className="text-sm font-medium text-gray-500">Location</h3>
-                <div className="mt-1 flex items-center text-gray-900">
-                  <MapPin className="h-4 w-4 mr-2" />
-                  {task.location_name}
-                </div>
-                {task.latitude && task.longitude && (
-                  <p className="mt-1 text-sm text-gray-500">
-                    Coordinates: {task.latitude.toFixed(4)}, {task.longitude.toFixed(4)}
-                  </p>
-                )}
-              </div>
-            )}
+            <TaskVisit task={task} />
 
             <div>
               <h3 className="text-sm font-medium text-gray-500">Payment</h3>
