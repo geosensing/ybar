@@ -1,10 +1,10 @@
 import { test, expect, Page } from '@playwright/test';
-import { credentials, createTask, submittedTask } from './fixtures';
+import { demoAccount, credentials, createTask, submittedTask } from './fixtures';
 
 async function login(page: Page, role: 'admin' | 'worker') {
   await page.goto('/login');
-  await page.fill('input[type="email"]', role === 'admin' ? 'admin@ybar.com' : 'worker1@ybar.com');
-  await page.fill('input[type="password"]', `${role}123`);
+  await page.fill('input[type="email"]', demoAccount(role).email);
+  await page.fill('input[type="password"]', demoAccount(role).password);
   await page.getByRole('button', { name: 'Sign In' }).click();
   await expect(page).toHaveURL(`/${role}`);
 }
@@ -19,8 +19,8 @@ test.describe('PRD Features E2E Tests', () => {
   test.describe('Worker Profile Management', () => {
     test('should allow worker to update profile', async ({ page }) => {
       // Login as worker
-      await page.fill('input[type="email"]', 'worker1@ybar.com');
-      await page.fill('input[type="password"]', 'worker123');
+      await page.fill('input[type="email"]', demoAccount('worker').email);
+      await page.fill('input[type="password"]', demoAccount('worker').password);
       await page.click('button:has-text("Sign In")');
 
       // Wait for dashboard
@@ -49,8 +49,8 @@ test.describe('PRD Features E2E Tests', () => {
 
     test('should display worker rating and points', async ({ page }) => {
       // Login as worker
-      await page.fill('input[type="email"]', 'worker1@ybar.com');
-      await page.fill('input[type="password"]', 'worker123');
+      await page.fill('input[type="email"]', demoAccount('worker').email);
+      await page.fill('input[type="password"]', demoAccount('worker').password);
       await page.click('button:has-text("Sign In")');
 
       await page.click('text=Profile');
@@ -82,8 +82,8 @@ test.describe('PRD Features E2E Tests', () => {
 
     test('should show transaction history', async ({ page }) => {
       // Login as worker
-      await page.fill('input[type="email"]', 'worker1@ybar.com');
-      await page.fill('input[type="password"]', 'worker123');
+      await page.fill('input[type="email"]', demoAccount('worker').email);
+      await page.fill('input[type="password"]', demoAccount('worker').password);
       await page.click('button:has-text("Sign In")');
 
       await page.click('text=Profile');

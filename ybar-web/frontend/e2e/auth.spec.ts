@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { demoAccount } from './fixtures';
 
 test.describe('Authentication', () => {
   test('should show login page', async ({ page }) => {
@@ -11,8 +12,8 @@ test.describe('Authentication', () => {
 
   test('should login as admin', async ({ page }) => {
     await page.goto('/login');
-    await page.fill('input[type="email"]', 'admin@ybar.com');
-    await page.fill('input[type="password"]', 'admin123');
+    await page.fill('input[type="email"]', demoAccount('admin').email);
+    await page.fill('input[type="password"]', demoAccount('admin').password);
     await page.click('button[type="submit"]');
 
     // Should redirect to admin dashboard
@@ -22,8 +23,8 @@ test.describe('Authentication', () => {
 
   test('should login as worker', async ({ page }) => {
     await page.goto('/login');
-    await page.fill('input[type="email"]', 'worker1@ybar.com');
-    await page.fill('input[type="password"]', 'worker123');
+    await page.fill('input[type="email"]', demoAccount('worker').email);
+    await page.fill('input[type="password"]', demoAccount('worker').password);
     await page.click('button[type="submit"]');
 
     // Should redirect to worker dashboard

@@ -193,3 +193,22 @@ describe('Worker Rating Integration Tests', () => {
     expect(updatedTask.worker_rating).toBe(1);
   });
 });
+
+it('keeps the submission reviewable if the points ledger cannot be written', async () => {
+  require('../../db').default = testDb;
+  const admin = createTestUser(testDb, 'admin') as any;
+  const worker = createTestUser(testDb) as any;
+  const job = createTestJob(testDb) as any;
+  const task = createTestTask(testDb, job.id, worker.id) as any;
+  testDb.prepare("UPDATE tasks SET status = 'submitted' WHERE id = ?").run(task.id);
+  testDb.exec("CREATE TEMP TRIGGER ledger_failure BEFORE INSERT ON points BEGIN SELECT RAISE(ABORT, 'test ledger unavailable'); END");
+  try {
+    const response = await request(app).post(`/tasks/${task.id}/review`)
+      .set('Authorization', `Bearer ${generateToken(admin)}`).send({ status: 'approved' });
+    expect(response.status).toBe(500);
+    expect(testDb.prepare('SELECT status FROM tasks WHERE id = ?').get(task.id)).toEqual({ status: 'submitted' });
+    expect(testDb.prepare('SELECT * FROM payments').all()).toHaveLength(0);
+  } finally {
+    testDb.exec('DROP TRIGGER ledger_failure');
+  }
+});

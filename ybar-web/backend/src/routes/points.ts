@@ -87,16 +87,13 @@ router.post('/reimburse', authenticateToken, requireRole('worker'), (req: AuthRe
       `Reimbursement requested for ${pointsToReimburse} points`
     );
 
-    // In a real application, you would trigger an email or payment process here
-    // For now, we just log it
-    console.log(`Reimbursement requested for user ${req.user!.id}: ${pointsToReimburse} points to ${user.paytm}`);
 
     res.json({
       message: 'Reimbursement request submitted successfully',
       amount_reimbursed: pointsToReimburse,
       new_balance: newBalance,
       paytm_account: user.paytm,
-      note: 'You will receive payment via Paytm within 3-5 business days'
+      note: 'Request recorded for manual payment processing'
     });
   } catch (error) {
     console.error('Reimburse points error:', error);
@@ -155,7 +152,7 @@ router.post('/admin/adjust', authenticateToken, requireRole('admin'), (req: Auth
   try {
     const { user_id, points, description } = req.body;
 
-    if (!user_id || points === undefined) {
+    if (!user_id || !Number.isFinite(points)) {
       return res.status(400).json({ error: 'User ID and points amount are required' });
     }
 

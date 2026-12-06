@@ -71,8 +71,8 @@ router.post('/:id/pay', authenticateToken, requireRole('admin'), (req: AuthReque
       return res.status(404).json({ error: 'Payment not found' });
     }
 
-    if (payment.status === 'paid') {
-      return res.status(400).json({ error: 'Payment already processed' });
+    if (payment.status !== 'pending') {
+      return res.status(400).json({ error: 'Only pending payments can be marked paid' });
     }
 
     db.prepare(`

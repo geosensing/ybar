@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Layout from '@/components/Layout';
+import VideoAttachment from '@/components/VideoAttachment';
 import { tasksAPI } from '@/lib/api';
 import type { Task } from '@/types';
 import { Check, X, FileText, Star } from 'lucide-react';
@@ -15,6 +16,15 @@ export default function AdminReviewTasks() {
   useEffect(() => {
     loadTasks();
   }, []);
+
+  useEffect(() => {
+    if (!selectedTask || selectedTask.files) return;
+    let active = true;
+    tasksAPI.getById(selectedTask.id).then(({ task }) => {
+      if (active) setSelectedTask(task);
+    }).catch(() => { if (active) setSelectedTask(null); });
+    return () => { active = false; };
+  }, [selectedTask]);
 
   const loadTasks = async () => {
     try {
@@ -126,10 +136,12 @@ export default function AdminReviewTasks() {
                   <div className="border-t pt-4">
                     <h3 className="font-medium text-gray-900 mb-2">Uploaded Files</h3>
                     <div className="space-y-2">
-                      {selectedTask.files.map((file) => (
+                      {selectedTask.files.map((file) => file.file_type.startsWith('video/') ? (
+                        <VideoAttachment key={file.id} file={file} />
+                      ) : (
                         <a
                           key={file.id}
-                          href={`/uploads/${file.file_path}`}
+                          href={`/api/tasks/files/${file.id}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex items-center text-sm text-primary-600 hover:text-primary-700"
@@ -188,7 +200,7 @@ export default function AdminReviewTasks() {
                 <div className="border-t pt-4 flex space-x-3">
                   <button
                     onClick={() => handleReview(selectedTask.id, 'approved')}
-                    disabled={reviewing}
+                    disabled={reviewing || !selectedTask.files}
                     className="flex-1 inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-xs text-sm font-medium text-white bg-green-600 hover:bg-green-700 disabled:opacity-50"
                   >
                     <Check className="h-4 w-4 mr-2" />
@@ -196,7 +208,7 @@ export default function AdminReviewTasks() {
                   </button>
                   <button
                     onClick={() => handleReview(selectedTask.id, 'rejected')}
-                    disabled={reviewing}
+                    disabled={reviewing || !selectedTask.files}
                     className="flex-1 inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-xs text-sm font-medium text-white bg-red-600 hover:bg-red-700 disabled:opacity-50"
                   >
                     <X className="h-4 w-4 mr-2" />

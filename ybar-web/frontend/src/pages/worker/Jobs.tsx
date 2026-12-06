@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Layout from '@/components/Layout';
+import TaskVisit from '@/components/TaskVisit';
 import { jobsAPI, tasksAPI } from '@/lib/api';
 import type { Job, Task } from '@/types';
 import { DollarSign, MapPin, Calendar, Briefcase } from 'lucide-react';
@@ -100,18 +101,7 @@ export default function WorkerJobs() {
                       <p className="text-sm text-gray-900 font-medium mb-2">{task.job_title}</p>
                       <p className="text-sm text-gray-500 line-clamp-2 mb-3">{task.description}</p>
 
-                      {task.location_name && (
-                        <div className="flex items-center text-sm text-gray-600 mb-2">
-                          <MapPin className="h-4 w-4 mr-2" />
-                          {task.location_name}
-                        </div>
-                      )}
-
-                      {task.latitude && task.longitude && (
-                        <div className="text-xs text-gray-500 mb-3">
-                          📍 {task.latitude.toFixed(4)}, {task.longitude.toFixed(4)}
-                        </div>
-                      )}
+                      <TaskVisit task={task} />
 
                       <button
                         onClick={() => handleAcceptTask(task.id)}

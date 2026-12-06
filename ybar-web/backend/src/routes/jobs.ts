@@ -2,32 +2,36 @@ import { Router } from 'express';
 import { authenticateToken, requireRole, AuthRequest } from '../middleware/auth';
 import db from '../db';
 import multer from 'multer';
-import * as path from 'path';
-import * as fs from 'fs';
+import { Readable } from 'node:stream';
 import csv from 'csv-parser';
+import { z } from 'zod';
 
 const router = Router();
 
-// Configure multer for CSV uploads
-const csvStorage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const uploadsDir = process.env.UPLOADS_DIR || path.join(__dirname, '../../uploads/csv');
-    if (!fs.existsSync(uploadsDir)) {
-      fs.mkdirSync(uploadsDir, { recursive: true });
-    }
-    cb(null, uploadsDir);
-  },
-  filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    cb(null, 'tasks-' + uniqueSuffix + path.extname(file.originalname));
-  }
-});
+function visitTime(date?: string, time?: string) {
+  if (!time?.trim()) return null;
+  const clock = time.trim();
+  if (date?.trim() && /^\d{1,2}:\d{2}/.test(clock)) return date.trim() + ' ' + clock;
+  return clock;
+}
 
+const jobFields = z.object({
+  title: z.string().trim().min(1), description: z.string().trim().min(1),
+  pay_per_task: z.number().positive(), n_tasks: z.int().positive(),
+  n_tasks_per_worker_allowed: z.int().positive().default(1),
+  start_date: z.iso.date(), end_date: z.iso.date(),
+  status: z.enum(['draft', 'active', 'completed', 'cancelled']).default('draft'),
+  location: z.string().nullish(), location_restrictions: z.string().nullish(),
+  client_id: z.int().positive().nullish(), image_url: z.string().nullish(),
+});
+const validJob = jobFields.refine(job => job.end_date >= job.start_date, { message: 'End date precedes start date' });
+
+// Configure multer for CSV uploads
 const uploadCSV = multer({
-  storage: csvStorage,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+  storage: multer.memoryStorage(),
+  limits: { files: 1, fields: 0, fileSize: 5 * 1024 * 1024 }, // 5MB limit
   fileFilter: (req, file, cb) => {
-    if (file.mimetype === 'text/csv' || path.extname(file.originalname) === '.csv') {
+    if (file.mimetype === 'text/csv' || file.originalname.toLowerCase().endsWith('.csv')) {
       cb(null, true);
     } else {
       cb(new Error('Only CSV files are allowed'));
@@ -88,23 +92,10 @@ router.get('/:id', authenticateToken, (req: AuthRequest, res) => {
 // Create job (admin only)
 router.post('/', authenticateToken, requireRole('admin'), (req: AuthRequest, res) => {
   try {
-    const {
-      client_id,
-      title,
-      description,
-      pay_per_task,
-      n_tasks,
-      n_tasks_per_worker_allowed = 1,
-      location,
-      location_restrictions,
-      start_date,
-      end_date,
-      status = 'draft'
-    } = req.body;
-
-    if (!title || !description || !pay_per_task || !n_tasks || !start_date || !end_date) {
-      return res.status(400).json({ error: 'Missing required fields' });
-    }
+    const parsed = validJob.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid job fields or date range' });
+    const { client_id, title, description, pay_per_task, n_tasks, n_tasks_per_worker_allowed,
+      location, location_restrictions, start_date, end_date, status } = parsed.data;
 
     const result = db.prepare(`
       INSERT INTO jobs (
@@ -152,6 +143,11 @@ router.put('/:id', authenticateToken, requireRole('admin'), (req: AuthRequest, r
       return res.status(400).json({ error: 'No valid fields to update' });
     }
 
+    const existing = db.prepare('SELECT * FROM jobs WHERE id = ?').get(id);
+    if (!existing) return res.sendStatus(404);
+    if (!validJob.safeParse({ ...existing, ...updates }).success) {
+      return res.status(400).json({ error: 'Invalid job fields or date range' });
+    }
     const setClause = fields.map(field => `${field} = ?`).join(', ');
     const values = fields.map(field => updates[field]);
     values.push(id);
@@ -220,7 +216,7 @@ router.post('/:id/upload-tasks', authenticateToken, requireRole('admin'), upload
 
     // Parse CSV file
     await new Promise<void>((resolve, reject) => {
-      fs.createReadStream(req.file!.path)
+      Readable.from([req.file!.buffer])
         .pipe(csv())
         .on('data', (row) => {
           // Expected CSV columns: latitude, longitude, location_name, date, start_time, end_time, title, description
@@ -230,16 +226,16 @@ router.post('/:id/upload-tasks', authenticateToken, requireRole('admin'), upload
               job_id: jobId,
               title: row.title || row.Title || `Task at ${row.location_name || 'Location'}`,
               description: row.description || row.Description || `Complete task at location`,
-              latitude: parseFloat(row.latitude || row.lat || row.Latitude),
-              longitude: parseFloat(row.longitude || row.long || row.lng || row.Longitude),
+              latitude: Number(String(row.latitude || row.lat || row.Latitude || '').trim() || NaN),
+              longitude: Number(String(row.longitude || row.long || row.lng || row.Longitude || '').trim() || NaN),
               location_name: row.location_name || row.location || row.Location || null,
-              start_time: row.start_time || row.date || null,
-              end_time: row.end_time || null,
+              start_time: visitTime(row.date, row.start_time) ?? (row.date?.trim() || null),
+              end_time: visitTime(row.date, row.end_time),
               status: 'available'
             };
 
             // Validate required fields
-            if (isNaN(task.latitude) || isNaN(task.longitude)) {
+            if (!(Math.abs(task.latitude) <= 90 && Math.abs(task.longitude) <= 180)) {
               errors.push(`Invalid coordinates in row: ${JSON.stringify(row)}`);
             } else {
               tasks.push(task);
@@ -251,9 +247,6 @@ router.post('/:id/upload-tasks', authenticateToken, requireRole('admin'), upload
         .on('end', resolve)
         .on('error', reject);
     });
-
-    // Delete the uploaded file
-    fs.unlinkSync(req.file.path);
 
     if (tasks.length === 0) {
       return res.status(400).json({ error: 'No valid tasks found in CSV', errors });
@@ -294,10 +287,6 @@ router.post('/:id/upload-tasks', authenticateToken, requireRole('admin'), upload
     });
   } catch (error) {
     console.error('Upload tasks error:', error);
-    // Clean up uploaded file on error
-    if (req.file && fs.existsSync(req.file.path)) {
-      fs.unlinkSync(req.file.path);
-    }
     res.status(500).json({ error: 'Failed to upload tasks' });
   }
 });

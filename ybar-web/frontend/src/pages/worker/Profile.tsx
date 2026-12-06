@@ -47,7 +47,7 @@ export default function WorkerProfile() {
   };
 
   const handleReimburse = async () => {
-    if (!confirm('Request reimbursement for all your points? This will convert your points to cash.')) {
+    if (!confirm('Request reimbursement for all your points? This records a request for manual payment.')) {
       return;
     }
 

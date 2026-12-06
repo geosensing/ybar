@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { createTask, photo } from './fixtures';
+import { demoAccount, createTask, photo } from './fixtures';
 
 test.describe('Worker Workflows', () => {
   test.beforeEach(async ({ page }) => {
     // Login as worker
     await page.goto('/login');
-    await page.fill('input[type="email"]', 'worker1@ybar.com');
-    await page.fill('input[type="password"]', 'worker123');
+    await page.fill('input[type="email"]', demoAccount('worker').email);
+    await page.fill('input[type="password"]', demoAccount('worker').password);
     await page.click('button[type="submit"]');
     await page.waitForURL('/worker');
   });
@@ -17,7 +17,7 @@ test.describe('Worker Workflows', () => {
 
     // Check for stat cards
     await expect(page.locator('text=Active Tasks')).toBeVisible();
-    await expect(page.locator('text=Total Earnings')).toBeVisible();
+    await expect(page.locator('text=Total Paid')).toBeVisible();
   });
 
   test('should browse available jobs', async ({ page }) => {
