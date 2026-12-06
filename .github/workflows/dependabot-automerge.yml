@@ -1,40 +1,39 @@
 name: Queue routine dependency updates
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_run:
+    workflows: ['Test and deliver ybar']
+    types: [completed]
 permissions: {}
 jobs:
   queue:
     if: >-
-      github.event.pull_request.user.id == 49699333 &&
-      github.event.pull_request.user.login == 'dependabot[bot]' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.base.ref == 'master' &&
-      !github.event.pull_request.draft
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.pull_requests[0].base.ref == 'master'
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: write
       pull-requests: write
     steps:
-      # Inspect authenticated metadata only. Never check out or run the PR here.
-      - id: metadata
-        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Enable GitHub auto-merge for npm patch and minor updates
-        if: >-
-          steps.metadata.outputs.package-ecosystem == 'npm_and_yarn' &&
-          (steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
-          steps.metadata.outputs.update-type == 'version-update:semver-minor')
+      # Work only with GitHub metadata. Never check out the PR or load its artifacts.
+      - name: Queue the verified head after its tests
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
+          eligible=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs" \
+            --jq '.jobs[] | select(.name == "classify" and .conclusion == "success") | .steps[] | select(.name == "Eligible npm update" and .conclusion == "success") | .name')
+          if [ -z "$eligible" ]; then exit 0; fi
+          verified_head=$(gh api "repos/$REPO/pulls/$PR" \
+            --jq 'select(.state == "open" and (.draft | not) and .user.id == 49699333 and .user.login == "dependabot[bot]" and .head.repo.full_name == .base.repo.full_name and .base.ref == "master") | .head.sha')
+          if [ "$verified_head" != "$HEAD_SHA" ]; then exit 0; fi
           paths=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')
           test -n "$paths"
-          if printf '%s\n' "$paths" | grep -Evq '^(backend|frontend)/package(-lock)?\.json$'; then
-            exit 0
-          fi
+          if printf '%s\n' "$paths" | grep -Evq '^(backend|frontend)/package(-lock)?\.json$'; then exit 0; fi
           gh pr merge "$PR" --repo "$REPO" --auto --merge --match-head-commit "$HEAD_SHA"

@@ -4,6 +4,8 @@ ybar helps a research team collect observations at the places it has chosen to s
 
 Suppose you want to estimate the share of people on Delhi streets who are women. If volunteers photograph streets on their usual routes, some neighborhoods or times of day may barely appear in the data. You can sample streets and times in advance, give workers the same instructions about where to stand and which direction to face, and use ybar to track what comes back. Your choice of sites and how you handle missed visits determine what you can infer about Delhi. People or software can code the photos afterward. [Delhi study](https://github.com/geosensing/mw_survey_delhi) · [Street sampling](https://github.com/geosensing/geo-sampling) · [Route planning](https://github.com/geosensing/allocator)
 
+The same workflow supports road-condition photos at sampled intersections, bird counts on repeat visits, or readings from an external air-quality meter. Give each site and observation time its own task.
+
 [Field and deployment guide](https://geosensing.github.io/ybar/) · [Source code](https://github.com/geosensing/ybar)
 
 ## Run a field study
