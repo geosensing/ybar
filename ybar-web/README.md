@@ -16,7 +16,7 @@ docker run -d --name ybar --restart unless-stopped \
 curl --fail http://127.0.0.1:3001/api/health
 ```
 
-The database initializes on startup. Use one app instance per volume. Back up SQLite and the upload directory together while the app is stopped. Before reusing an existing deployment, back it up, retire any seeded demo accounts, review administrator assignments, and rotate the signing key. This release migrates the web app's SQLite database. The historical MySQL dump belongs to the original Cordova app.
+The database initializes on startup. Use one app instance per volume. Back up SQLite and the upload directory together while the app is stopped. Before reusing an existing deployment, back it up, retire any seeded demo accounts, review administrator assignments, and rotate the signing key. This release migrates the web app's SQLite database. The root `ybar.sql` contains only the original MySQL table definitions. Production initializes from the SQLite schema in the backend.
 
 Create each account on the server. The command reads its password from standard input and refuses a duplicate email. For example, in Bash:
 

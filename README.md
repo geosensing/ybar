@@ -4,7 +4,7 @@ The repository contains code for a web based mobile phone application for crowds
 
 ### Run ybar on Android
 
-The maintained application lives in `ybar-web/`. Administrators post jobs and review submissions. Workers sign in, accept tasks, and submit photos from a phone. Android users install it from the HTTPS site in Chrome. The Cordova prototype in `ybar/` and the historical SQL dump are archival material.
+The maintained application lives in `ybar-web/`. Administrators post jobs and review submissions. Workers sign in, accept tasks, and submit photos from a phone. Android users install it from the HTTPS site in Chrome. The Cordova prototype in `ybar/` and the empty historical MySQL schema are archival material.
 
 - [Run the site and install it on Android](ybar-web/README.md)
 - [Local development](ybar-web/LOCAL_DEVELOPMENT.md)

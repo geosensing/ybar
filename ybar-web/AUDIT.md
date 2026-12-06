@@ -13,6 +13,6 @@ The baseline is commit `47ab254` on the default branch. Its Node 24 build and ex
 
 Both modern application lockfiles passed npm audit after the update. This check covers published npm advisories. The production image is built exclusively from the web application. Its build context excludes local databases, uploads, environment files, and the legacy tree.
 
-The historical `ybar.sql` in baseline Git history contains populated WordPress account records, including email addresses and password hashes. Treat the old records as exposed. Repository history and any existing copies need separate handling if removal is required. Review access and rotate any credentials still in use.
+The root `ybar.sql` now contains the 20 empty historical table definitions. The 28 data inserts, dump metadata, and historical auto-increment counters have been removed. CI checks the exact reviewed schema before building. Earlier public Git history includes email addresses and password hashes. Treat those as exposed and rotate any affected credentials still in use.
 
 The Android check uses Chromium's installation diagnostics and Pixel 7 emulation. Actual installation, photo selection on a handset, HTTPS termination, backups, and field connectivity depend on the deployment. The app records payment decisions for manual processing.
