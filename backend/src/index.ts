@@ -54,7 +54,7 @@ app.use(['/api', '/uploads'], (_req, res) => res.sendStatus(404));
 
 const frontend = path.resolve(__dirname, '../../frontend/dist');
 app.use(express.static(frontend));
-app.get('*', (req, res, next) => {
+app.get('/{*path}', (req, res, next) => {
   if (path.extname(req.path) || !req.accepts('html')) return next();
   res.sendFile('index.html', { root: frontend });
 });

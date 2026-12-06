@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-(cd backend && npm ci && npm audit && npm run build && npm test -- --runInBand)
+(cd backend && npm ci && npm audit && npm test -- --runInBand)
 cd frontend
 npm ci
 npm audit
