@@ -1,11 +1,11 @@
 version: 2
 updates:
   - package-ecosystem: npm
-    directories: ["/ybar-web/backend", "/ybar-web/frontend"]
+    directories: ["/backend", "/frontend"]
     schedule:
       interval: weekly
   - package-ecosystem: docker
-    directory: /ybar-web
+    directory: /
     schedule:
       interval: weekly
   - package-ecosystem: github-actions
