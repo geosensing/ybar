@@ -17,7 +17,7 @@ test.describe('Worker Workflows', () => {
 
     // Check for stat cards
     await expect(page.locator('text=Active Tasks')).toBeVisible();
-    await expect(page.locator('text=Total Earnings')).toBeVisible();
+    await expect(page.locator('text=Total Paid')).toBeVisible();
   });
 
   test('should browse available jobs', async ({ page }) => {

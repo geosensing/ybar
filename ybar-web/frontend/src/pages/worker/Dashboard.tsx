@@ -9,7 +9,7 @@ export default function WorkerDashboard() {
     assigned: 0,
     submitted: 0,
     approved: 0,
-    totalEarnings: 0,
+    totalPaid: 0,
   });
   const [loading, setLoading] = useState(true);
 
@@ -29,7 +29,7 @@ export default function WorkerDashboard() {
         return acc;
       }, {} as Record<string, number>);
 
-      const totalEarnings = payments.payments
+      const totalPaid = payments.payments
         .filter(p => p.status === 'paid')
         .reduce((sum, p) => sum + p.amount, 0);
 
@@ -37,7 +37,7 @@ export default function WorkerDashboard() {
         assigned: tasksByStatus.assigned || 0,
         submitted: tasksByStatus.submitted || 0,
         approved: tasksByStatus.approved || 0,
-        totalEarnings,
+        totalPaid,
       });
     } catch (error) {
       console.error('Failed to load stats:', error);
@@ -69,8 +69,8 @@ export default function WorkerDashboard() {
       link: '/worker/my-tasks',
     },
     {
-      title: 'Total Earnings',
-      value: `$${stats.totalEarnings.toFixed(2)}`,
+      title: 'Total Paid',
+      value: `$${stats.totalPaid.toFixed(2)}`,
       icon: DollarSign,
       color: 'bg-purple-500',
       link: '/worker/payments',
