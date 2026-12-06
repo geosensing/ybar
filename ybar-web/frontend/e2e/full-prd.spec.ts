@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { createTask } from './fixtures';
+import { demoAccount, createTask } from './fixtures';
 
 test.describe('2017 requirements beyond the online release @full-prd', () => {
   test('an agreement expires when the job closes', async ({ request }) => {
@@ -27,7 +27,7 @@ test.describe('2017 requirements beyond the online release @full-prd', () => {
   test('a field note survives closing the page offline and reconnecting', async ({ page, context, request }) => {
     const { task, worker } = await createTask(request);
     await expect(await request.post(`/api/tasks/${task.id}/assign`, { headers: worker.headers })).toBeOK();
-    await expect(await page.request.post('/api/auth/login', { data: { email: 'worker1@ybar.com', password: 'worker123' } })).toBeOK();
+    await expect(await page.request.post('/api/auth/login', { data: demoAccount('worker') })).toBeOK();
     const url = `/worker/tasks/${task.id}`;
     await page.goto(url);
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));

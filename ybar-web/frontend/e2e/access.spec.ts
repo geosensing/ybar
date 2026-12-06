@@ -1,5 +1,6 @@
+import { randomUUID } from 'node:crypto';
 import { test, expect } from '@playwright/test';
-import { createTask, photo } from './fixtures';
+import { demoAccount, createTask, photo } from './fixtures';
 
 test('a submitted photo is readable by its owner and reviewer', async ({ request, playwright }) => {
   const { worker, admin, task } = await createTask(request);
@@ -18,7 +19,7 @@ test('a submitted photo is readable by its owner and reviewer', async ({ request
   const other = await playwright.request.newContext({ baseURL: 'http://127.0.0.1:3001' });
   try {
     expect((await other.get(media)).status()).toBe(401);
-    await expect(await other.post('/api/auth/login', { data: { email: 'worker2@ybar.com', password: 'worker123' } })).toBeOK();
+    await expect(await other.post('/api/auth/login', { data: demoAccount('secondWorker') })).toBeOK();
     expect((await other.get(media)).status()).toBe(404);
     expect((await other.get(url)).status()).toBe(404);
     expect((await other.get('/uploads/' + file.file_path)).status()).toBe(404);
@@ -28,7 +29,7 @@ test('a submitted photo is readable by its owner and reviewer', async ({ request
 });
 
 test('public accounts have the worker role', async ({ request }) => {
-  const data = { email: 'new-worker@example.test', name: 'Field Worker', password: 'a-test-passphrase' };
+  const data = { email: `new-worker-${randomUUID()}@example.test`, name: 'Field Worker', password: randomUUID() };
   expect((await request.post('/api/auth/register', { data: { ...data, role: 'admin' } })).status()).toBe(400);
   const created = await request.post('/api/auth/register', { data });
   expect(created.status()).toBe(201);

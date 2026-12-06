@@ -1,4 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
+import { randomBytes } from 'node:crypto';
+
+// Workers and the disposable seed process inherit the same per-run credentials.
+process.env.YBAR_DEMO_ADMIN_PASSWORD ??= randomBytes(24).toString('hex');
+process.env.YBAR_DEMO_WORKER_PASSWORD ??= randomBytes(24).toString('hex');
 
 export default defineConfig({
   testDir: './e2e',

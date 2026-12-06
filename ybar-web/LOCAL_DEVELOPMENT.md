@@ -6,12 +6,14 @@ Use a current Node 24 LTS installation with npm. From the repository root:
 cd ybar-web/backend
 npm ci
 export JWT_SECRET="$(openssl rand -hex 32)"
+export YBAR_DEMO_ADMIN_PASSWORD="$(openssl rand -hex 24)"
+export YBAR_DEMO_WORKER_PASSWORD="$(openssl rand -hex 24)"
 npm run migrate
 YBAR_DEMO=1 npm run seed
 npm run dev
 ```
 
-Use the seed command once on a fresh, disposable database. It creates sample jobs, an administrator (`admin@ybar.com` / `admin123`), and two workers (`worker1@ybar.com` and `worker2@ybar.com`, password `worker123`). The production seed guard rejects this command. A production deployment starts with an empty database and uses the account creation command.
+Use the seed command once on a fresh, disposable database. It creates sample jobs, an administrator (`admin@example.test`), and two workers (`worker1@example.test` and `worker2@example.test`). Sign in with the corresponding demo password from the setup shell. The production seed guard rejects this command. A production deployment starts with an empty database and uses the account creation command.
 
 In a second terminal:
 

@@ -16,6 +16,8 @@ The original design uses a noise survey as its example. A worker can enter an ex
 
 The maintained application is in `ybar-web/`. Run `make ci-docker` from the repository root to build both packages and test them against a temporary database. [Local setup](ybar-web/LOCAL_DEVELOPMENT.md) · [Tests](ybar-web/TESTING.md) · [Security audit](ybar-web/AUDIT.md)
 
+GitHub Actions runs the tests on Node 22 and 24 for each push and pull request. It then builds and starts the production container. Pushing a release tag such as `v2.0.0` publishes the tested image to GitHub Container Registry. The deployment guide covers running it on your own server. [CI and release workflow](.github/workflows/ci.yml)
+
 The Cordova prototype in `ybar/`, the empty MySQL schema in `ybar.sql`, and the original specification document the project's history. Other proposed studies include road conditions, uncollected garbage, and bird sightings. [Original specification](ybar.pdf) · [Potential applications](potential_applications.md)
 
 ## License
