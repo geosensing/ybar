@@ -1,4 +1,4 @@
-FROM node:24-bookworm AS build
+FROM node:25-bookworm AS build
 WORKDIR /app/frontend
 COPY frontend/package*.json ./
 RUN npm ci
@@ -11,7 +11,7 @@ RUN npm ci
 COPY backend/ ./
 RUN npm run build && npm prune --omit=dev
 
-FROM node:24-bookworm-slim
+FROM node:26-bookworm-slim
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3001 \
     DATABASE_PATH=/var/lib/ybar/data/ybar.db UPLOADS_DIR=/var/lib/ybar/uploads
 WORKDIR /app/backend
