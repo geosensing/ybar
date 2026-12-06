@@ -16,6 +16,15 @@ export default function AdminReviewTasks() {
     loadTasks();
   }, []);
 
+  useEffect(() => {
+    if (!selectedTask || selectedTask.files) return;
+    let active = true;
+    tasksAPI.getById(selectedTask.id).then(({ task }) => {
+      if (active) setSelectedTask(task);
+    }).catch(() => { if (active) setSelectedTask(null); });
+    return () => { active = false; };
+  }, [selectedTask]);
+
   const loadTasks = async () => {
     try {
       const { tasks: tasksData } = await tasksAPI.getPendingReview();
@@ -129,7 +138,7 @@ export default function AdminReviewTasks() {
                       {selectedTask.files.map((file) => (
                         <a
                           key={file.id}
-                          href={`/uploads/${file.file_path}`}
+                          href={`/api/tasks/files/${file.id}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex items-center text-sm text-primary-600 hover:text-primary-700"
@@ -188,7 +197,7 @@ export default function AdminReviewTasks() {
                 <div className="border-t pt-4 flex space-x-3">
                   <button
                     onClick={() => handleReview(selectedTask.id, 'approved')}
-                    disabled={reviewing}
+                    disabled={reviewing || !selectedTask.files}
                     className="flex-1 inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-xs text-sm font-medium text-white bg-green-600 hover:bg-green-700 disabled:opacity-50"
                   >
                     <Check className="h-4 w-4 mr-2" />
@@ -196,7 +205,7 @@ export default function AdminReviewTasks() {
                   </button>
                   <button
                     onClick={() => handleReview(selectedTask.id, 'rejected')}
-                    disabled={reviewing}
+                    disabled={reviewing || !selectedTask.files}
                     className="flex-1 inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-xs text-sm font-medium text-white bg-red-600 hover:bg-red-700 disabled:opacity-50"
                   >
                     <X className="h-4 w-4 mr-2" />

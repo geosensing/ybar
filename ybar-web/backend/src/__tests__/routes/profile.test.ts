@@ -144,7 +144,7 @@ describe('Profile Routes', () => {
   describe('POST /profile/change-password', () => {
     it('should change password successfully', async () => {
       const currentPassword = 'oldpassword';
-      const newPassword = 'newpassword';
+      const newPassword = 'new-test-password';
       const passwordHash = bcrypt.hashSync(currentPassword, 10);
 
       const result = testDb.prepare(`

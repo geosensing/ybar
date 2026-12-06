@@ -114,8 +114,8 @@ router.post('/change-password', authenticateToken, (req: AuthRequest, res) => {
       return res.status(400).json({ error: 'Current and new password are required' });
     }
 
-    if (new_password.length < 6) {
-      return res.status(400).json({ error: 'New password must be at least 6 characters' });
+    if (typeof new_password !== 'string' || new_password.length < 12 || Buffer.byteLength(new_password) > 72) {
+      return res.status(400).json({ error: 'New password must be at least 12 characters and at most 72 bytes' });
     }
 
     // Verify current password
@@ -128,7 +128,7 @@ router.post('/change-password', authenticateToken, (req: AuthRequest, res) => {
 
     // Update password
     const newPasswordHash = bcrypt.hashSync(new_password, 10);
-    db.prepare('UPDATE users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+    db.prepare('UPDATE users SET password_hash = ?, session_version = session_version + 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
       .run(newPasswordHash, req.user!.id);
 
     res.json({ message: 'Password changed successfully' });

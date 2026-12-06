@@ -6,28 +6,26 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: 1,
-  reporter: 'html',
+  reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: 'http://localhost:3000',
+    baseURL: 'http://127.0.0.1:3001',
     trace: 'on-first-retry',
   },
 
   projects: [
     {
       name: 'chromium',
+      testIgnore: '**/android.spec.ts',
       use: { ...devices['Desktop Chrome'] },
     },
+    { name: 'android-chrome', testMatch: '**/android.spec.ts', use: { ...devices['Pixel 7'] } },
   ],
 
-  webServer: [{
-    command: `node -e "require('fs').rmSync('data/e2e.db', {force:true})" && npm run migrate && npm run seed && npm start`,
+  webServer: {
+    command: 'node ../frontend/e2e/server.mjs',
     cwd: '../backend',
-    env: { DATABASE_PATH: 'data/e2e.db', PORT: '3001', UPLOADS_DIR: 'uploads/e2e' },
-    url: 'http://localhost:3001/api/health',
+    url: 'http://127.0.0.1:3001/api/health',
     reuseExistingServer: false,
-  }, {
-    command: 'npm run dev',
-    url: 'http://localhost:3000',
-    reuseExistingServer: !process.env.CI,
-  }],
+    gracefulShutdown: { signal: 'SIGTERM', timeout: 3000 },
+  },
 });

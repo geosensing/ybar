@@ -269,7 +269,7 @@ export default function WorkerTaskDetail() {
               {task.files.map((file) => (
                 <a
                   key={file.id}
-                  href={`/uploads/${file.file_path}`}
+                  href={`/api/tasks/files/${file.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="relative group"
@@ -277,7 +277,7 @@ export default function WorkerTaskDetail() {
                   <div className="aspect-square rounded-lg bg-gray-100 overflow-hidden">
                     {file.file_type.startsWith('image/') ? (
                       <img
-                        src={`/uploads/${file.file_path}`}
+                        src={`/api/tasks/files/${file.id}`}
                         alt="Upload"
                         className="w-full h-full object-cover group-hover:opacity-75 transition-opacity"
                       />

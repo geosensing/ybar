@@ -20,7 +20,7 @@ export default function Login() {
 
     try {
       const response = await authAPI.login(data.email, data.password);
-      setAuth(response.user, response.token);
+      setAuth(response.user);
     } catch (err: any) {
       setError(err.response?.data?.error || 'Login failed');
     } finally {
@@ -55,7 +55,7 @@ export default function Login() {
               </label>
               <input
                 {...register('email', { required: 'Email is required' })}
-                type="email"
+                id="email" autoComplete="username" type="email"
                 className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-xs focus:outline-hidden focus:ring-primary-500 focus:border-primary-500"
                 placeholder="you@example.com"
               />
@@ -70,7 +70,7 @@ export default function Login() {
               </label>
               <input
                 {...register('password', { required: 'Password is required' })}
-                type="password"
+                id="password" autoComplete="current-password" type="password"
                 className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-xs focus:outline-hidden focus:ring-primary-500 focus:border-primary-500"
                 placeholder="••••••••"
               />
@@ -88,21 +88,7 @@ export default function Login() {
             </button>
           </form>
 
-          <div className="mt-6">
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-300" />
-              </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-500">Test Accounts</span>
-              </div>
-            </div>
 
-            <div className="mt-4 space-y-2 text-sm text-gray-600">
-              <p><strong>Admin:</strong> admin@ybar.com / admin123</p>
-              <p><strong>Worker:</strong> worker1@ybar.com / worker123</p>
-            </div>
-          </div>
         </div>
       </div>
     </div>

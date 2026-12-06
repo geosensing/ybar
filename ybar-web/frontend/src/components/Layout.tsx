@@ -80,6 +80,8 @@ export default function Layout({ children, title }: LayoutProps) {
             {/* Mobile menu button */}
             <div className="flex items-center sm:hidden">
               <button
+                aria-label="Navigation menu"
+                aria-expanded={mobileMenuOpen}
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 className="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100"
               >

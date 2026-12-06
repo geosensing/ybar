@@ -2,6 +2,14 @@
 
 The repository contains code for a web based mobile phone application for crowdsourcing collection of geographically distributed data. 
 
+### Run ybar on Android
+
+The maintained application lives in `ybar-web/`. Administrators post jobs and review submissions. Workers sign in, accept tasks, and submit photos from a phone. Android users install it from the HTTPS site in Chrome. The Cordova prototype in `ybar/` and the historical SQL dump are archival material.
+
+- [Run the site and install it on Android](ybar-web/README.md)
+- [Local development](ybar-web/LOCAL_DEVELOPMENT.md)
+- [Tests and release checks](ybar-web/TESTING.md)
+
 ### ybar
 
 Good data is vital for insight, but it is hard to get, especially with current tools. Current tools are often grossly limited. Traditional surveys, for instance, collect data *only on the people filling the surveys*, and even then, only very *limited data* --- self-reports about what people do.

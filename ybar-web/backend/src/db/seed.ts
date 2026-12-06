@@ -1,6 +1,9 @@
 import db from './index';
 import bcrypt from 'bcryptjs';
 
+if (process.env.NODE_ENV === 'production' || process.env.YBAR_DEMO !== '1') {
+  throw new Error('Seeding creates public demo accounts. Set YBAR_DEMO=1 only on a disposable development database.');
+}
 console.log('Seeding database...');
 
 // Create admin user
@@ -49,8 +52,8 @@ const job1Id = insertJob.run(
   50,
   5,
   'New York City',
-  '2025-01-15',
-  '2025-02-15',
+  new Date().toISOString().slice(0, 10),
+  new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
   'active'
 ).lastInsertRowid;
 
@@ -62,8 +65,8 @@ const job2Id = insertJob.run(
   30,
   3,
   'Central Park, NYC',
-  '2025-01-20',
-  '2025-03-01',
+  new Date().toISOString().slice(0, 10),
+  new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
   'active'
 ).lastInsertRowid;
 
