@@ -36,7 +36,7 @@
     "@types/express": "^4.17.21",
     "@types/jest": "^30.0.0",
     "@types/jsonwebtoken": "^9.0.5",
-    "@types/multer": "^1.4.11",
+    "@types/multer": "^2.3.0",
     "@types/node": "^20.10.6",
     "@types/supertest": "^7.2.1",
     "fast-check": "^3.15.0",
