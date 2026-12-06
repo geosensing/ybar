@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto';
+process.env.JWT_SECRET = randomBytes(32).toString('hex');
 import Database from 'better-sqlite3';
 import * as path from 'path';
 import * as fs from 'fs';

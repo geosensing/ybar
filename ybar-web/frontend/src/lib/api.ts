@@ -1,22 +1,13 @@
 import axios from 'axios';
 import type { AuthResponse, User, Job, Task, Payment, PaymentStats, Client, Device, PointsBalance, PointsTransaction } from '@/types';
 
-const API_URL = import.meta.env.VITE_API_URL || '/api';
+const API_URL = '/api';
 
 const api = axios.create({
   baseURL: API_URL,
   headers: {
     'Content-Type': 'application/json',
   },
-});
-
-// Add token to requests
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
 });
 
 // Auth API
@@ -31,7 +22,7 @@ export const authAPI = {
     password: string;
     name: string;
     phone?: string;
-    role?: 'admin' | 'worker';
+    role?: 'worker';
   }): Promise<AuthResponse> => {
     const { data } = await api.post<AuthResponse>('/auth/register', userData);
     return data;

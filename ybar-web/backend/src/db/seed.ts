@@ -1,24 +1,35 @@
 import db from './index';
 import bcrypt from 'bcryptjs';
 
+if (process.env.NODE_ENV === 'production' || process.env.YBAR_DEMO !== '1') {
+  throw new Error('Seeding creates demo accounts. Set YBAR_DEMO=1 only on a disposable development database.');
+}
+const adminSecret = process.env.YBAR_DEMO_ADMIN_PASSWORD;
+const workerSecret = process.env.YBAR_DEMO_WORKER_PASSWORD;
+if (!adminSecret || !workerSecret || [adminSecret, workerSecret].some(p => p.length < 12 || Buffer.byteLength(p) > 72) || adminSecret === workerSecret) {
+  throw new Error('Provide distinct YBAR_DEMO_ADMIN_PASSWORD and YBAR_DEMO_WORKER_PASSWORD values (12 characters minimum, 72 bytes maximum).');
+}
+if (db.prepare('SELECT 1 FROM users LIMIT 1').get()) {
+  throw new Error('Seed only a fresh, empty demo database.');
+}
 console.log('Seeding database...');
 
 // Create admin user
-const adminPassword = bcrypt.hashSync('admin123', 10);
+const adminPassword = bcrypt.hashSync(adminSecret, 12);
 const insertAdmin = db.prepare(`
   INSERT OR IGNORE INTO users (email, password_hash, role, name, phone)
   VALUES (?, ?, ?, ?, ?)
 `);
-insertAdmin.run('admin@ybar.com', adminPassword, 'admin', 'Admin User', '+1234567890');
+insertAdmin.run('admin@example.test', adminPassword, 'admin', 'Admin User', '+1234567890');
 
 // Create worker users
-const workerPassword = bcrypt.hashSync('worker123', 10);
+const workerPassword = bcrypt.hashSync(workerSecret, 12);
 const insertWorker = db.prepare(`
   INSERT OR IGNORE INTO users (email, password_hash, role, name, phone)
   VALUES (?, ?, ?, ?, ?)
 `);
-insertWorker.run('worker1@ybar.com', workerPassword, 'worker', 'John Worker', '+1234567891');
-insertWorker.run('worker2@ybar.com', workerPassword, 'worker', 'Jane Doe', '+1234567892');
+insertWorker.run('worker1@example.test', workerPassword, 'worker', 'John Worker', '+1234567891');
+insertWorker.run('worker2@example.test', workerPassword, 'worker', 'Jane Doe', '+1234567892');
 
 // Create sample client
 const insertClient = db.prepare(`
@@ -49,8 +60,8 @@ const job1Id = insertJob.run(
   50,
   5,
   'New York City',
-  '2025-01-15',
-  '2025-02-15',
+  new Date().toISOString().slice(0, 10),
+  new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
   'active'
 ).lastInsertRowid;
 
@@ -62,8 +73,8 @@ const job2Id = insertJob.run(
   30,
   3,
   'Central Park, NYC',
-  '2025-01-20',
-  '2025-03-01',
+  new Date().toISOString().slice(0, 10),
+  new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
   'active'
 ).lastInsertRowid;
 
@@ -114,9 +125,4 @@ parkLocations.forEach((loc, index) => {
 });
 
 console.log('Database seeded successfully!');
-console.log('\nTest Accounts:');
-console.log('Admin: admin@ybar.com / admin123');
-console.log('Worker 1: worker1@ybar.com / worker123');
-console.log('Worker 2: worker2@ybar.com / worker123');
-
 db.close();

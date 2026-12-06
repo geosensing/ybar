@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { submittedTask } from './fixtures';
+import { demoAccount, submittedTask } from './fixtures';
 
 test.describe('Admin Workflows', () => {
   test.beforeEach(async ({ page }) => {
     // Login as admin
     await page.goto('/login');
-    await page.fill('input[type="email"]', 'admin@ybar.com');
-    await page.fill('input[type="password"]', 'admin123');
+    await page.fill('input[type="email"]', demoAccount('admin').email);
+    await page.fill('input[type="password"]', demoAccount('admin').password);
     await page.click('button[type="submit"]');
     await page.waitForURL('/admin');
   });

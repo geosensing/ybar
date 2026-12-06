@@ -1,230 +1,62 @@
-# ybar Web Application - Modern Stack
+# Deploy ybar
 
-A modernized web application for the ybar crowdsourced data collection platform, rebuilt with React, TypeScript, Node.js, and SQLite.
+ybar serves the React app and its API from one address. A single Node process stores accounts, jobs, reviews, and payment records in SQLite. Uploaded field media lives on the same persistent volume. Administrators record payments manually.
 
-## Overview
+## Start a deployment
 
-ybar is a platform for collecting statistically sound metrics for geographic regions through crowdsourced data collection. This modern web application replaces the legacy AngularJS/Ionic mobile app with a responsive web interface.
+From the repository root, build the image and generate a signing key. Keep the key in the deployment's secret store across restarts. Changing it signs everyone out.
 
-### Key Features
-
-**For Administrators:**
-- Create and manage data collection jobs
-- Add tasks with specific locations and requirements
-- Review worker submissions with photos/videos
-- Approve or reject task submissions
-- Manage worker payments
-
-**For Workers:**
-- Browse and accept available tasks
-- View task details with location information
-- Submit completed tasks with photos/videos
-- Track submission status and earnings
-- View payment history
-
-## Technology Stack
-
-### Backend
-- **Node.js** with **Express** - REST API server
-- **TypeScript** - Type-safe backend development
-- **SQLite** with **better-sqlite3** - Lightweight database
-- **JWT** - Secure authentication
-- **Multer** - File upload handling
-- **bcryptjs** - Password hashing
-
-### Frontend
-- **React 18** - Modern UI framework
-- **TypeScript** - Type-safe frontend development
-- **Vite** - Fast build tool and dev server
-- **React Router** - Client-side routing
-- **Zustand** - State management
-- **TailwindCSS** - Utility-first styling
-- **Axios** - HTTP client
-- **React Hook Form** - Form handling
-
-### Testing
-- **Playwright** - E2E testing framework
-- **Vitest** - Unit testing (configured)
-
-## Project Structure
-
-```
-ybar-web/
-├── backend/                # Node.js/Express backend
-│   ├── src/
-│   │   ├── db/            # Database schema and migrations
-│   │   ├── middleware/    # Express middleware (auth)
-│   │   ├── routes/        # API route handlers
-│   │   └── index.ts       # Server entry point
-│   ├── data/              # SQLite database file (created on first run)
-│   ├── uploads/           # Uploaded files (created on first run)
-│   └── package.json
-│
-└── frontend/              # React/Vite frontend
-    ├── src/
-    │   ├── components/    # Reusable React components
-    │   ├── pages/         # Page components
-    │   │   ├── admin/     # Admin dashboard pages
-    │   │   └── worker/    # Worker interface pages
-    │   ├── lib/           # API client and utilities
-    │   ├── store/         # State management
-    │   ├── types/         # TypeScript types
-    │   └── App.tsx        # Main app component
-    ├── e2e/               # Playwright E2E tests
-    └── package.json
+```sh
+docker build -t ybar:local ybar-web
+export JWT_SECRET="$(openssl rand -hex 32)"
+docker volume create ybar-data
+docker run -d --name ybar --restart unless-stopped \
+  -p 127.0.0.1:3001:3001 -e JWT_SECRET \
+  -v ybar-data:/var/lib/ybar ybar:local
+curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3001/api/health
 ```
 
-## Getting Started
+The database initializes on startup. Use one app instance per volume. Back up SQLite and the upload directory together while the app is stopped. Before reusing an existing deployment, back it up, retire any seeded demo accounts, review administrator assignments, and rotate the signing key. This release migrates the web app's SQLite database. The root `ybar.sql` contains only the original MySQL table definitions. Production initializes from the SQLite schema in the backend.
 
-### Prerequisites
-
-- **Node.js** 18+ and npm
-- Git
-
-### Installation
-
-1. **Clone the repository** (if not already cloned):
-   ```bash
-   cd ybar/ybar-web
-   ```
-
-2. **Install backend dependencies**:
-   ```bash
-   cd backend
-   npm install
-   ```
-
-3. **Install frontend dependencies**:
-   ```bash
-   cd ../frontend
-   npm install
-   ```
-
-### Database Setup
-
-1. **Create and migrate the database**:
-   ```bash
-   cd backend
-   npm run migrate
-   ```
-
-2. **Seed the database with test data**:
-   ```bash
-   npm run seed
-   ```
-
-This creates:
-- Admin user: `admin@ybar.com` / `admin123`
-- Worker users: `worker1@ybar.com` / `worker123`, `worker2@ybar.com` / `worker123`
-- Sample jobs and tasks
-
-### Running the Application
-
-You'll need two terminal windows:
-
-**Terminal 1 - Backend:**
-```bash
-cd backend
-npm run dev
-```
-Backend runs on `http://localhost:3001`
-
-**Terminal 2 - Frontend:**
-```bash
-cd frontend
-npm run dev
-```
-Frontend runs on `http://localhost:3000`
-
-### Access the Application
-
-Open your browser to `http://localhost:3000`
-
-**Test Accounts:**
-- **Admin**: admin@ybar.com / admin123
-- **Worker**: worker1@ybar.com / worker123
-
-## Usage Guide
-
-### Admin Workflow
-
-1. **Login** with admin credentials
-2. **Create Jobs**: Navigate to Jobs → Create Job
-   - Fill in job details (title, description, pay rate, dates)
-   - Submit to create the job
-3. **Add Tasks**: Click on a job → Add Task
-   - Specify task location (coordinates or location name)
-   - Add task description and requirements
-4. **Review Submissions**: Navigate to Review Tasks
-   - View submitted tasks with uploaded files
-   - Add reviewer notes
-   - Approve or reject submissions
-5. **Manage Payments**: Navigate to Payments
-   - View all pending and paid payments
-   - Mark payments as paid
-
-### Worker Workflow
-
-1. **Login** with worker credentials
-2. **Browse Jobs**: Navigate to Browse Jobs
-   - View available tasks
-   - Filter by job
-3. **Accept Tasks**: Click "Accept Task" on available tasks
-4. **Submit Work**: Navigate to My Tasks → Click on assigned task
-   - Add submission notes
-   - Upload photos/videos
-   - Submit for review
-5. **Track Earnings**: Navigate to Payments
-   - View payment status
-   - Track total earnings
-
-## Testing
-
-### E2E Tests with Playwright
-
-The application includes comprehensive E2E tests for both admin and worker workflows.
-
-**Install Playwright browsers** (first time only):
-```bash
-cd frontend
-npx playwright install
-```
-
-**Run all E2E tests**:
-```bash
-npm run test:e2e
-```
-
-**Run tests in UI mode** (recommended for development):
-```bash
-npx playwright test --ui
-```
-
-**Run specific test file**:
-```bash
-npx playwright test e2e/admin.spec.ts
-npx playwright test e2e/worker.spec.ts
-npx playwright test e2e/auth.spec.ts
-```
-
-**Test Coverage:**
-- Authentication (login, logout, validation)
-- Admin workflows (create jobs, add tasks, review submissions, manage payments)
-- Worker workflows (browse jobs, accept tasks, submit work, view payments)
-
-### Unit Tests
+Create each account on the server. The command reads its password from standard input and refuses a duplicate email. For example, in Bash:
 
 ```bash
-cd frontend
-npm run test
+read -rsp 'New admin password: ' password && echo
+printf '%s' "$password" | docker exec -i ybar node dist/db/create-user.js admin admin@example.org 'Field Supervisor'
+unset password
 ```
+
+Use `worker` as the first argument for a fieldworker. The public registration API also creates worker accounts. Existing user roles, passwords, and records persist across image upgrades.
+
+## HTTPS and Android installation
+
+Point a domain you control at the server and terminate HTTPS at a reverse proxy. For a Caddy instance running on that host, this Caddyfile serves both the site and API. Substitute your domain and allow inbound ports 80 and 443.
+
+```caddyfile
+field.example.org {
+    reverse_proxy 127.0.0.1:3001
+}
+```
+
+Keep port 3001 bound to loopback. Login throttling uses the connecting IP. Behind a reverse proxy, set `TRUST_PROXY` to its exact address or trusted subnet after confirming clients cannot connect directly or supply their own forwarded addresses.
+
+1. Open the HTTPS address in Chrome on Android.
+2. From Chrome's menu, choose **Add to home screen**, then **Install**. The wording varies by Chrome version.
+3. Open **ybar** from the launcher and sign in. Use the navigation menu to browse jobs, accept a task, and submit its notes or media.
+
+Fieldwork requires connectivity. Offline launch shows a reconnect page. Workers should wait for the submission confirmation before closing the app. Field records and photos are excluded from the offline cache.
+
+The [field guide](FIELDWORK.md) covers posting visits, uploading evidence, reviewing submissions, and recording payments.
 
 ## API Documentation
 
+Programmatic clients can use the token returned by login as an `Authorization: Bearer <token>` header. The browser uses its session cookie.
+
 ### Authentication Endpoints
 
-- `POST /api/auth/register` - Register new user
+- `POST /api/auth/register` - Register a worker
 - `POST /api/auth/login` - Login
+- `POST /api/auth/logout` - Clear the browser session cookie
 - `GET /api/auth/me` - Get current user
 
 ### Job Endpoints
@@ -241,6 +73,7 @@ npm run test
 - `GET /api/tasks/job/:jobId` - Get tasks for a job
 - `GET /api/tasks/available` - Get available tasks (worker)
 - `GET /api/tasks/my-tasks` - Get worker's tasks
+- `GET /api/tasks/files/:id` - Read submitted media (task owner or admin)
 - `GET /api/tasks/:id` - Get task details
 - `POST /api/tasks` - Create task (admin only)
 - `POST /api/tasks/:id/assign` - Accept task (worker)
@@ -255,119 +88,8 @@ npm run test
 - `POST /api/payments/:id/pay` - Mark payment as paid (admin only)
 - `GET /api/payments/stats/summary` - Get payment statistics (admin only)
 
-## Development
+## Delivery
 
-### Building for Production
+GitHub Actions tests pull requests, branch pushes, and version tags. A successful `v*` tag publishes the tested Linux x86-64 container to `ghcr.io/geosensing/ybar:<tag>`. A server operator can deploy that image with the same volume and secret. Building the Dockerfile locally also supports ARM64 hosts.
 
-**Backend:**
-```bash
-cd backend
-npm run build
-npm start
-```
-
-**Frontend:**
-```bash
-cd frontend
-npm run build
-npm run preview
-```
-
-### Environment Variables
-
-**Backend (.env):**
-```
-PORT=3001
-NODE_ENV=development
-JWT_SECRET=your-secret-key-change-in-production
-DATABASE_PATH=./data/ybar.db
-UPLOADS_DIR=./uploads
-```
-
-**Frontend (.env):**
-```
-VITE_API_URL=http://localhost:3001/api
-```
-
-## Database Schema
-
-### Users
-- Stores admin and worker accounts
-- Roles: `admin` | `worker`
-- Password hashing with bcrypt
-
-### Jobs
-- Data collection job definitions
-- Pay rates, task counts, date ranges
-- Linked to clients
-
-### Tasks
-- Individual task assignments
-- Location data (lat/long)
-- Status tracking: available → assigned → submitted → approved/rejected
-
-### Task Files
-- Uploaded photos/videos from workers
-- Linked to task submissions
-
-### Payments
-- Payment records for approved tasks
-- Status: pending → paid
-
-## Security Features
-
-- JWT-based authentication
-- Password hashing with bcrypt
-- Role-based access control (admin/worker)
-- File upload validation
-- SQL injection prevention (parameterized queries)
-- XSS protection
-
-## Modernization Improvements
-
-Compared to the legacy AngularJS/Ionic app:
-
-✅ **Modern Framework**: React 18 with TypeScript
-✅ **Type Safety**: Full TypeScript coverage
-✅ **Responsive Design**: TailwindCSS for mobile-first design
-✅ **Fast Development**: Vite for instant HMR
-✅ **Simple Database**: SQLite (no MySQL server required)
-✅ **E2E Testing**: Comprehensive Playwright tests
-✅ **Clean Architecture**: Separated concerns, RESTful API
-✅ **Better Security**: JWT tokens, password hashing
-✅ **No WordPress**: Custom Node.js/Express backend
-
-## Troubleshooting
-
-**Port already in use:**
-```bash
-# Change port in backend/.env (PORT=3002)
-# Change port in frontend/vite.config.ts (port: 3001)
-```
-
-**Database locked error:**
-```bash
-# Stop all running instances and restart
-```
-
-**File upload not working:**
-```bash
-# Ensure uploads directory exists and has write permissions
-mkdir -p backend/uploads
-```
-
-## License
-
-MIT License - See the main repository [README](../README.md) for full details.
-
-## Contributing
-
-This modernized web application maintains compatibility with the original ybar concept while providing a cleaner, more maintainable codebase for future development.
-
-## Support
-
-For issues or questions:
-1. Check the troubleshooting section
-2. Review E2E test examples for usage patterns
-3. Check backend logs for API errors
-4. Refer to the original [ybar.pdf](../ybar.pdf) specification
+[Development setup](LOCAL_DEVELOPMENT.md) · [Test coverage and release checks](TESTING.md)

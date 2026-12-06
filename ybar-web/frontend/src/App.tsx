@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { authAPI } from '@/lib/api';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import Login from '@/pages/Login';
@@ -14,9 +16,21 @@ import WorkerPayments from '@/pages/worker/Payments';
 import WorkerProfile from '@/pages/worker/Profile';
 
 function App() {
-  const { isAuthenticated, user } = useAuthStore();
+  const { user, setAuth } = useAuthStore();
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    let mounted = true;
+    // Discard credentials persisted by older browser clients.
+    localStorage.removeItem('token');
+    localStorage.removeItem('auth-storage');
+    authAPI.me().then(({ user }) => { if (mounted) setAuth(user); })
+      .catch(() => { if (mounted) setAuth(null); })
+      .finally(() => { if (mounted) setLoading(false); });
+    return () => { mounted = false; };
+  }, [setAuth]);
+  if (loading) return <p role="status">Loading ybar…</p>;
 
-  if (!isAuthenticated) {
+  if (!user) {
     return (
       <Router>
         <Routes>

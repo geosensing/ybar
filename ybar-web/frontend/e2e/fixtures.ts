@@ -1,9 +1,16 @@
 import { APIRequestContext, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 
+export function demoAccount(role: 'admin' | 'worker' | 'secondWorker') {
+  const password = role === 'admin' ? process.env.YBAR_DEMO_ADMIN_PASSWORD : process.env.YBAR_DEMO_WORKER_PASSWORD;
+  if (!password) throw new Error('Missing demo credentials from the Playwright runner');
+  const email = { admin: 'admin@example.test', worker: 'worker1@example.test', secondWorker: 'worker2@example.test' }[role];
+  return { email, password };
+}
+
 export async function credentials(request: APIRequestContext, role: 'admin' | 'worker') {
   const response = await request.post('/api/auth/login', {
-    data: { email: role === 'admin' ? 'admin@ybar.com' : 'worker1@ybar.com', password: `${role}123` },
+    data: demoAccount(role),
   });
   await expect(response).toBeOK();
   const { token, user } = await response.json();

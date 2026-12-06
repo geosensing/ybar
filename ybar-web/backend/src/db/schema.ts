@@ -19,6 +19,11 @@ export function createTables(db: Database.Database): void {
     );
   `);
 
+  const columns = db.pragma('table_info(users)') as { name: string }[];
+  if (!columns.some(column => column.name === 'session_version')) {
+    db.exec('ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 0');
+  }
+
   // Clients table (companies posting jobs)
   db.exec(`
     CREATE TABLE IF NOT EXISTS clients (

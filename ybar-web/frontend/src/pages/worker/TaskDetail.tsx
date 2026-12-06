@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import Layout from '@/components/Layout';
+import VideoAttachment from '@/components/VideoAttachment';
+import TaskVisit from '@/components/TaskVisit';
 import { tasksAPI } from '@/lib/api';
 import type { Task } from '@/types';
-import { ArrowLeft, Upload, MapPin } from 'lucide-react';
+import { ArrowLeft, Upload } from 'lucide-react';
 
 export default function WorkerTaskDetail() {
   const { id } = useParams<{ id: string }>();
@@ -120,20 +122,7 @@ export default function WorkerTaskDetail() {
               </div>
             )}
 
-            {task.location_name && (
-              <div>
-                <h3 className="text-sm font-medium text-gray-500">Location</h3>
-                <div className="mt-1 flex items-center text-gray-900">
-                  <MapPin className="h-4 w-4 mr-2" />
-                  {task.location_name}
-                </div>
-                {task.latitude && task.longitude && (
-                  <p className="mt-1 text-sm text-gray-500">
-                    Coordinates: {task.latitude.toFixed(4)}, {task.longitude.toFixed(4)}
-                  </p>
-                )}
-              </div>
-            )}
+            <TaskVisit task={task} />
 
             <div>
               <h3 className="text-sm font-medium text-gray-500">Payment</h3>
@@ -266,10 +255,12 @@ export default function WorkerTaskDetail() {
           <div className="bg-white shadow-sm rounded-lg p-6">
             <h2 className="text-lg font-medium text-gray-900 mb-4">Uploaded Files</h2>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {task.files.map((file) => (
+              {task.files.map((file) => file.file_type.startsWith('video/') ? (
+                <VideoAttachment key={file.id} file={file} />
+              ) : (
                 <a
                   key={file.id}
-                  href={`/uploads/${file.file_path}`}
+                  href={`/api/tasks/files/${file.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="relative group"
@@ -277,7 +268,7 @@ export default function WorkerTaskDetail() {
                   <div className="aspect-square rounded-lg bg-gray-100 overflow-hidden">
                     {file.file_type.startsWith('image/') ? (
                       <img
-                        src={`/uploads/${file.file_path}`}
+                        src={`/api/tasks/files/${file.id}`}
                         alt="Upload"
                         className="w-full h-full object-cover group-hover:opacity-75 transition-opacity"
                       />
