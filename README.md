@@ -1,5 +1,8 @@
 # ybar: post field visits, let workers claim them, collect notes and photos
 
+[![CI](https://github.com/geosensing/ybar/actions/workflows/ci.yml/badge.svg)](https://github.com/geosensing/ybar/actions/workflows/ci.yml)
+[![Docs](https://github.com/geosensing/ybar/actions/workflows/docs.yml/badge.svg)](https://geosensing.github.io/ybar/)
+
 ybar helps a research team collect observations at the places it has chosen to study. An administrator posts a list of field visits. Workers claim visits on their phones, follow the instructions, and submit notes, photos, or video. The administrator can see which sites still need a visit, inspect each submission, and record what each worker is owed.
 
 Suppose you want to estimate the share of people on Delhi streets who are women. If volunteers photograph streets on their usual routes, some neighborhoods or times of day may barely appear in the data. You can sample streets and times in advance, give workers the same instructions about where to stand and which direction to face, and use ybar to track what comes back. Your choice of sites and how you handle missed visits determine what you can infer about Delhi. People or software can code the photos afterward. [Delhi study](https://github.com/geosensing/mw_survey_delhi) · [Street sampling](https://github.com/geosensing/geo-sampling) · [Route planning](https://github.com/geosensing/allocator)
