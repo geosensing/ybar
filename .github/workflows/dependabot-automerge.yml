@@ -28,12 +28,12 @@ jobs:
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           eligible=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs" \
-            --jq '.jobs[] | select(.name == "classify" and .conclusion == "success") | .steps[] | select(.name == "Eligible npm update" and .conclusion == "success") | .name')
+            --jq '.jobs[] | select(.name == "classify" and .conclusion == "success") | .steps[] | select(.name == "Eligible routine update" and .conclusion == "success") | .name')
           if [ -z "$eligible" ]; then exit 0; fi
           verified_head=$(gh api "repos/$REPO/pulls/$PR" \
             --jq 'select(.state == "open" and (.draft | not) and .user.id == 49699333 and .user.login == "dependabot[bot]" and .head.repo.full_name == .base.repo.full_name and .base.ref == "master") | .head.sha')
           if [ "$verified_head" != "$HEAD_SHA" ]; then exit 0; fi
           paths=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')
           test -n "$paths"
-          if printf '%s\n' "$paths" | grep -Evq '^(backend|frontend)/package(-lock)?\.json$'; then exit 0; fi
-          gh pr merge "$PR" --repo "$REPO" --auto --merge --match-head-commit "$HEAD_SHA"
+          if printf '%s\n' "$paths" | grep -Evq '^((backend|frontend)/package(-lock)?\.json|\.github/workflows/[^/]+\.ya?ml)$'; then exit 0; fi
+          gh pr merge "$PR" --repo "$REPO" --auto --squash --match-head-commit "$HEAD_SHA"
