@@ -1,4 +1,4 @@
-# ybar
+# ybar: post field visits, let workers claim them, collect notes and photos
 
 ybar helps a research team collect observations at the places it has chosen to study. An administrator posts a list of field visits. Workers claim visits on their phones, follow the instructions, and submit notes, photos, or video. The administrator can see which sites still need a visit, inspect each submission, and record what each worker is owed.
 
